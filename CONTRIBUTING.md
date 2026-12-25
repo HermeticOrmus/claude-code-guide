@@ -65,7 +65,7 @@ claude --plugin-dir ./starter-kit
 
 `claude plugin details` lists the agents and skills with their token cost. It leaves out commands kept in subfolders, such as `commands/dev/init.md`; that is how the CLI reports them, and they still load as `/starter-kit:dev:init`. The last line prints nothing when the plugin loaded without errors. To try a hook script without Claude, pipe it a JSON event as [Test a hook without Claude](README.md#test-a-hook-without-claude) shows.
 
-CI ([`.github/workflows/check.yml`](.github/workflows/check.yml), running `bash scripts/check.sh`) runs the same checks on every pull request: it validates the marketplace and the plugin, then installs it into a clean config. If this is your first contribution, the CI run waits until a maintainer approves it.
+`bash scripts/check.sh` runs the same checks: it validates the marketplace and the plugin in Claude Code and Grok Build, then installs it into a clean config. Run it before you open a pull request. It needs `claude`, `grok`, `jq`, `git` and `python3` on PATH.
 
 ## How to Contribute
 
@@ -98,7 +98,7 @@ CI ([`.github/workflows/check.yml`](.github/workflows/check.yml), running `bash 
 - Keep examples minimal and focused
 - Include comments explaining non-obvious parts
 - Test configurations before submitting
-- If you change the starter kit, run `claude plugin validate .` and `claude plugin validate starter-kit` (CI runs both, plus a clean install); add `--strict` to fail on warnings too
+- If you change the starter kit, run `claude plugin validate .` and `claude plugin validate starter-kit` (`bash scripts/check.sh` runs both, plus a clean install); add `--strict` to fail on warnings too
 - Follow existing file structure patterns
 
 ### Code of Conduct
