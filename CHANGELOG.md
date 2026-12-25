@@ -7,6 +7,11 @@ All notable changes to this guide are recorded here. The format follows [Keep a 
 ### Added
 
 - `scripts/check-cli-refs.sh`, run by `scripts/check.sh`: fails when a `claude` command in a README code block is no longer in the CLI.
+- A "Background hooks: async and asyncRewake" subsection in the README Hooks chapter: a command hook with `"async": true`, why an async hook cannot return a decision, and when `asyncRewake` fits.
+
+### Changed
+
+- The README opens with one line that says what the repo holds, then Quick Start with the install lines. The quote, the credits line and "What's new in the second edition" follow Quick Start, with their words unchanged. The yellow license badge line is removed; the gold license badge stays.
 
 ### Fixed
 
