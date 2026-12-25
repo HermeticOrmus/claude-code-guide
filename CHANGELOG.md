@@ -2,6 +2,17 @@
 
 All notable changes to this guide are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `scripts/check-cli-refs.sh`, run by `scripts/check.sh`: fails when a `claude` command in a README code block is no longer in the CLI.
+
+### Fixed
+
+- `README.md`, `CONTRIBUTING.md`, `scripts/check.sh` and the verify skill no longer say CI runs on every pull request; they name `bash scripts/check.sh` as the local check.
+- The family links in the README point at the live repos, and the LibreUIUX item no longer carries counts from that repo.
+
 ## [2.1.0] - 2026-09-30
 
 ### Added
