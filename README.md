@@ -15,50 +15,7 @@
   <img src="https://img.shields.io/badge/Claude Code-aa8142?style=flat-square&logo=anthropic&logoColor=white" alt="Claude Code" />
 </p>
 
----
-
-> **DON'T PANIC.** Transform Claude Code from "project-based coding tool" into "computer-wide intelligent assistant."
-
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-
-*Compiled from insights by [Boris Cherny](https://howborisusesclaudecode.com/) (creator of Claude Code), [Andrej Karpathy](https://karpathy.bearblog.dev/year-in-review-2025/), [Anthropic Best Practices](https://www.anthropic.com/engineering/claude-code-best-practices), and [The Hitch-Hiker's Guide to Vibe Engineering](https://hermeticormus.github.io/hitchhikers-guide-to-vibe-engineering/).*
-
----
-
-## What's new in the second edition
-
-The first edition was written for an earlier Claude Code. This edition is checked against Claude Code **2.1.285**: every Claude Code command, flag, file path, and setting in it was confirmed with `claude --help` and the subcommand help, `claude doctor`, `claude plugin validate`, the reference text built into the CLI, or a run in a throwaway `CLAUDE_CONFIG_DIR`. Everything from the first edition is still here. What changed:
-
-**New chapters**
-
-- [Settings and permission modes](#settings-and-permission-modes): the three settings files, permission rules, the six permission modes, and checking your files with `claude doctor`.
-- [Plugins and marketplaces](#plugins-and-marketplaces): install and manage plugins, read a plugin's token cost before you keep it, share plugins with a team, and build, validate, tag, and evaluate your own.
-
-**Rewritten chapters**
-
-- [MCP Servers](#mcp-servers): `claude mcp add` and its three scopes, hosted HTTP servers with OAuth, and example configs that install today.
-- [Commands](#commands), [Skills](#skills), [Agents](#agents): the frontmatter each one reads, where each loads from, how names are formed, and what each costs in context.
-- [Hooks](#hooks): the current config shape, input as JSON on stdin, exit codes, `permissionDecision` allow/deny/ask, and `hooks/hooks.json` in plugins with `${CLAUDE_PLUGIN_ROOT}`.
-
-**The starter kit is a plugin.** Install it with two commands instead of copying folders by hand. [Quick Start](#quick-start) has both paths.
-
-**Corrections.** These first-edition instructions are wrong or out of date for Claude Code 2.1:
-
-| First edition | Second edition | How it was checked |
-|---|---|---|
-| Hook config `"PostToolUse": { "command": ..., "timeout": 5000 }` | An array of matchers, each with a `hooks` array; `timeout` is in seconds | `claude doctor` reports the old block invalid and ignored |
-| MCP servers in `~/.claude/mcp.json` | `claude mcp add`: user scope is stored in `~/.claude.json`, project scope in `.mcp.json` | `claude mcp list` does not read `~/.claude/mcp.json` |
-| `cp -r starter-kit ~/.claude` | `/plugin install starter-kit@claude-code-guide`, or copy the folders one by one | With an existing `~/.claude`, `cp -r` creates `~/.claude/starter-kit/`, which Claude Code never reads |
-| `thinking: true` in command frontmatter | Removed | Not among the frontmatter keys the CLI reads |
-| `claude --max-turns 3` | `claude -p --max-budget-usd 1 "query"` | `--max-turns` is not in `claude --help` |
-| "think", "think hard", "think harder" budgets | `--effort` and `/effort`; `ultrathink` still asks for deeper reasoning on one turn | Only `ultrathink` appears in the CLI |
-| `/cost` | `/usage` (`/cost` still works as an alias) | The CLI defines `cost` as an alias of `usage` |
-| `Escape` twice jumps to previous messages | `Esc Esc` opens rewind, which restores code, conversation, or both | CLI tip text |
-| `~/.claude/memory/` for persistent context | Auto-memory lives in `~/.claude/projects/<project>/memory/` | `memory_paths` in the session init event |
-| Permission rule `Bash(git:*)` | `Bash(git *)` | The form `claude --help` uses |
-| `@modelcontextprotocol/server-github`, `@anthropic/slack-mcp`, `server-git`, `server-sqlite`, `server-obsidian` | Hosted HTTP servers and the published Python packages | npm and PyPI lookups: deprecated or not found |
-
-The full list is in [CHANGELOG.md](CHANGELOG.md).
+A guide to Claude Code, checked against Claude Code 2.1.285, with a starter-kit plugin: 2 agents, 3 commands, 1 skill template and 1 auto-format hook. The plugin installs in Claude Code and Grok Build.
 
 ---
 
@@ -87,6 +44,22 @@ claude plugin marketplace add HermeticOrmus/claude-code-guide
 claude plugin install starter-kit@claude-code-guide
 claude plugin details starter-kit@claude-code-guide   # what it adds, and its token cost
 ```
+
+On Claude Code 2.1.358 the last line prints this (trimmed to the inventory and the always-on cost):
+
+```text
+Component inventory
+  Skills (1)  example-skill
+  Agents (2)  code-reviewer, learning-assistant
+  Hooks (1)  PostToolUse
+  MCP servers (0)
+  LSP servers (0)
+
+Projected token cost
+  Always-on:   ~231 tok   added to every session
+```
+
+The three commands are kept in subfolders, and `details` does not list them.
 
 ### With setup.sh
 
@@ -151,10 +124,53 @@ Copied this way, the commands are `/dev:init`, `/dev:test`, and `/learning:expla
 
 ---
 
+> **DON'T PANIC.** Transform Claude Code from "project-based coding tool" into "computer-wide intelligent assistant."
+
+*Compiled from insights by [Boris Cherny](https://howborisusesclaudecode.com/) (creator of Claude Code), [Andrej Karpathy](https://karpathy.bearblog.dev/year-in-review-2025/), [Anthropic Best Practices](https://www.anthropic.com/engineering/claude-code-best-practices), and [The Hitch-Hiker's Guide to Vibe Engineering](https://hermeticormus.github.io/hitchhikers-guide-to-vibe-engineering/).*
+
+---
+
+## What's new in the second edition
+
+The first edition was written for an earlier Claude Code. This edition is checked against Claude Code **2.1.285**: every Claude Code command, flag, file path, and setting in it was confirmed with `claude --help` and the subcommand help, `claude doctor`, `claude plugin validate`, the reference text built into the CLI, or a run in a throwaway `CLAUDE_CONFIG_DIR`. Everything from the first edition is still here. What changed:
+
+**New chapters**
+
+- [Settings and permission modes](#settings-and-permission-modes): the three settings files, permission rules, the six permission modes, and checking your files with `claude doctor`.
+- [Plugins and marketplaces](#plugins-and-marketplaces): install and manage plugins, read a plugin's token cost before you keep it, share plugins with a team, and build, validate, tag, and evaluate your own.
+
+**Rewritten chapters**
+
+- [MCP Servers](#mcp-servers): `claude mcp add` and its three scopes, hosted HTTP servers with OAuth, and example configs that install today.
+- [Commands](#commands), [Skills](#skills), [Agents](#agents): the frontmatter each one reads, where each loads from, how names are formed, and what each costs in context.
+- [Hooks](#hooks): the current config shape, input as JSON on stdin, exit codes, `permissionDecision` allow/deny/ask, and `hooks/hooks.json` in plugins with `${CLAUDE_PLUGIN_ROOT}`.
+
+**The starter kit is a plugin.** Install it with two commands instead of copying folders by hand. [Quick Start](#quick-start) has both paths.
+
+**Corrections.** These first-edition instructions are wrong or out of date for Claude Code 2.1:
+
+| First edition | Second edition | How it was checked |
+|---|---|---|
+| Hook config `"PostToolUse": { "command": ..., "timeout": 5000 }` | An array of matchers, each with a `hooks` array; `timeout` is in seconds | `claude doctor` reports the old block invalid and ignored |
+| MCP servers in `~/.claude/mcp.json` | `claude mcp add`: user scope is stored in `~/.claude.json`, project scope in `.mcp.json` | `claude mcp list` does not read `~/.claude/mcp.json` |
+| `cp -r starter-kit ~/.claude` | `/plugin install starter-kit@claude-code-guide`, or copy the folders one by one | With an existing `~/.claude`, `cp -r` creates `~/.claude/starter-kit/`, which Claude Code never reads |
+| `thinking: true` in command frontmatter | Removed | Not among the frontmatter keys the CLI reads |
+| `claude --max-turns 3` | `claude -p --max-budget-usd 1 "query"` | `--max-turns` is not in `claude --help` |
+| "think", "think hard", "think harder" budgets | `--effort` and `/effort`; `ultrathink` still asks for deeper reasoning on one turn | Only `ultrathink` appears in the CLI |
+| `/cost` | `/usage` (`/cost` still works as an alias) | The CLI defines `cost` as an alias of `usage` |
+| `Escape` twice jumps to previous messages | `Esc Esc` opens rewind, which restores code, conversation, or both | CLI tip text |
+| `~/.claude/memory/` for persistent context | Auto-memory lives in `~/.claude/projects/<project>/memory/` | `memory_paths` in the session init event |
+| Permission rule `Bash(git:*)` | `Bash(git *)` | The form `claude --help` uses |
+| `@modelcontextprotocol/server-github`, `@anthropic/slack-mcp`, `server-git`, `server-sqlite`, `server-obsidian` | Hosted HTTP servers and the published Python packages | npm and PyPI lookups: deprecated or not found |
+
+The full list is in [CHANGELOG.md](CHANGELOG.md).
+
+---
+
 ## Table of Contents
 
-- [What's new in the second edition](#whats-new-in-the-second-edition)
 - [Quick Start](#quick-start)
+- [What's new in the second edition](#whats-new-in-the-second-edition)
 - [Philosophy: Vibe Engineering](#vibe-engineering-philosophy)
 - [Architecture Overview](#architecture-overview)
 - [MCP Servers (External Tools)](#mcp-servers)
