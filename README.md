@@ -720,6 +720,35 @@ The first prints the `ask` decision; the second prints a one-line git summary, w
 
 `"type": "command"` runs a shell command. `"type": "prompt"` asks a model to evaluate a condition, and `"type": "agent"` runs an agent with tools to verify something; those two work only on PreToolUse, PostToolUse, and PermissionRequest.
 
+### Background hooks: async and asyncRewake
+
+On most events a hook blocks Claude until it finishes. For a long task such as a test suite, add `"async": true` to a command hook. Claude Code starts the hook and continues without waiting for it. The field works only on `"type": "command"` hooks. Here `run-tests.sh` stands for a script of your own:
+
+```json
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.claude/hooks/run-tests.sh",
+            "async": true
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+An async hook cannot return a decision. It cannot allow, deny or block, because the action it would have controlled has already completed: `decision`, `permissionDecision` and `continue` in its output have no effect. After the hook exits, the `additionalContext` and `systemMessage` of its JSON output reach Claude on the next turn. If the session is idle, they wait until your next interaction. Claude Code does not enforce `timeout` on an async hook.
+
+`"asyncRewake": true` also runs a command hook in the background, and it fits when Claude must react to a failure of a long background task. When the hook exits with code 2, Claude Code wakes Claude, also in an idle session, and shows it the hook's stderr, or its stdout if stderr is empty. `timeout` is still enforced on such a hook.
+
+The official reference has the details: [Run hooks in the background](https://code.claude.com/docs/en/hooks#run-hooks-in-the-background).
+
 ### Hooks in plugins
 
 A plugin ships its hooks in `hooks/hooks.json`, with the same shape as the settings block. `${CLAUDE_PLUGIN_ROOT}` expands to the plugin's installed folder, so the command can find scripts the plugin carries. The starter kit's [hooks/hooks.json](starter-kit/hooks/hooks.json):
