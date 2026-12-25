@@ -5,7 +5,7 @@ description: Install the claude-code-guide plugin pack the way a user does, into
 
 # Verify claude-code-guide
 
-claude-code-guide is a plugin library, not a running app: 1 plugins under `plugins/`, published as the `claude-code-guide` marketplace. Its user surface is the install. A user adds this repo as a plugin marketplace in Claude Code or Grok Build, installs plugins from it (or runs `./setup.sh` from a clone), and then uses the skills, commands, agents and hooks those plugins bring. This skill drives that path in throwaway configs, so a proof never touches your own Claude Code config or Grok home.
+claude-code-guide is a plugin library, not a running app: 1 plugin, `starter-kit/`, published as the `claude-code-guide` marketplace. Its user surface is the install. A user adds this repo as a plugin marketplace in Claude Code or Grok Build, installs plugins from it (or runs `./setup.sh` from a clone), and then uses the skills, commands, agents and hooks those plugins bring. This skill drives that path in throwaway configs, so a proof never touches your own Claude Code config or Grok home.
 
 Helper (executable, bash; needs `claude`, `grok`, `jq` and `git`): `.grok/skills/verify-claude-code-guide/bin/control-claude-code-guide`
 
@@ -71,4 +71,4 @@ Removes `scratch/` (the clean configs and any PR clone) from every run, and noth
 ## Helpers
 
 - `bin/control-claude-code-guide`: the commands above. `--help` prints them.
-- `scripts/check.sh` (repo root): the one check command CI runs on every pull request and on push to `master`.
+- `scripts/check.sh` (repo root): the one check command, run locally before a merge.
