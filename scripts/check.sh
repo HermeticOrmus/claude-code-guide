@@ -24,6 +24,9 @@ for p in $(jq -r '.plugins[].source | strings' .claude-plugin/marketplace.json);
   claude plugin validate "$p"
 done
 
+step "Claude Code: every claude command in the README exists in the CLI"
+bash scripts/check-cli-refs.sh
+
 step "Claude Code: every plugin installs into a clean config"
 export CLAUDE_CONFIG_DIR="$SCRATCH/claude-config"
 claude plugin marketplace add "$ROOT"
